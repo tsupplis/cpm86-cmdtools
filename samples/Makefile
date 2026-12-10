@@ -1,28 +1,30 @@
+BIN2CMD ?= pcdev_bin2cmd
+CMDINFO ?= pcdev_cmdinfo
+
 all: msdos.com mscpm86.cmd drcpm86.cmd drcpm86m.cmd drcpm86d.cmd
 
 mscpm86.cmd:  mscpm86.com
-	../bin2cmd $< $@
-	../cmdinfo mscpm86.cmd
+	$(BIN2CMD) $< $@
+	$(CMDINFO) mscpm86.cmd
 
-drcpm86.cmd drcpm86d.cmd drcpm86m.cmd: drcpm86.a86
-	pcdev_rasm86 drcpm86.a86 
-	pcdev_linkexe drcpm86
-	../exe2cmd drcpm86.exe drcpm86d.cmd
-	pcdev_exe2bin drcpm86.exe drcpm86.com
-	pcdev_link drcpm86.obj,drcpm86.exe,,,,
-	pcdev_exe2bin drcpm86.exe drcpm86.com
-	../bin2cmd drcpm86.com drcpm86m.cmd
+drcpm86.cmd: drcpm86.obj
 	pcdev_linkcmd drcpm86
-	../cmdinfo drcpm86m.cmd
-	../cmdinfo drcpm86d.cmd
-	../cmdinfo drcpm86.cmd
+	$(CMDINFO) $@
 
-%.com: %.exe
-	pcdev_exe2bin $< $@
-	@echo "";[ -f $@ ]
+drcpm86m.cmd: drcpm86.com
+	# The DR object includes the 100h origin padding.
+	$(BIN2CMD) -n $< $@
+
+drcpm86d.cmd: drcpm86d.obj
+	pcdev_linkcmd drcpm86d
+	$(CMDINFO) $@
 
 %.obj: %.a86
 	pcdev_rasm86 $<
+	test -f $@
+
+%.com: %.exe
+	pcdev_exe2bin $< $@
 	@echo "";[ -f $@ ]
 
 %.obj: %.asm

@@ -417,14 +417,17 @@ Native (build with `make`), each test works in its own directory (removed by `ma
 
 Run the same defect checks against Aztec binaries with
 `make -f Makefile.cpm86 test-review-emu2`, or
-`make -f Makefile.dos -f Makefile.emutest test-review-emu2`.
+`make -f Makefile.dos test-review-emu2`.
 These checks take no interactive input. CP/M failure cases check diagnostics
 because CP/M function 0 does not convey a DOS-style exit code to the emulator.
 
 - `test.bin` is a masm "hello" for CP/M-86. When `emu2` is available (`EMU=` to override) the converted files are run and their output is checked
 - H86 conversion under either emulator target: `make -f Makefile.cpm86 test-h862bin-emu2` or `make -f Makefile.dos test-h862bin-emu2`.
 - BIN2ASM under either emulator target: `make -f Makefile.cpm86 test-bin2asm-emu2` or `make -f Makefile.dos test-bin2asm-emu2`.
-- Cross-built tools (Aztec C) are tested with `make -f Makefile.cpm86 test-emu2` and `make -f Makefile.dos test`: they run under `emu2` (which needs a terminal), and their output is compared with the native tools in `emu-test`
+- Run all cross-built suites with `make -f Makefile.cpm86 test` and `make -f Makefile.dos test`. Both use emu2 and compare results with the native build.
+- `make -f Makefile.cpm86 cpmtest.img` creates a 320 KiB data disk with the eight CMDs. The DOS makefile provides the same target for COMs. Both use local boot stages and the installed cpmtools.
+- `make -f Makefile.cpm86 pce` opens the optional interactive PCE session using this checkout's boot disk and firmware. The samples build uses installed `pcdev_bin2cmd` and `pcdev_cmdinfo`; override `BIN2CMD` or `CMDINFO` to select other builds.
+
 
 ## CP/M and DOS builds
 

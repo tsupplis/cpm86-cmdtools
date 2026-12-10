@@ -11,46 +11,46 @@ TOOLS=h862bin$(BINEXT) h862cmd$(BINEXT) hex2bin$(BINEXT) cmdinfo$(BINEXT) cmdmod
 
 all: $(TOOLS)
 
-bin2asm.o b2aconf.o: b2aconf.h
-bin2asm.o: filecmp.h
-hex2bin.o h862bin.o hexbin.o: hexbin.h
-bin2cmd.o exe2cmd.o cmdmod.o h862cmd.o: filecmp.h
+objcpm86/bin2asm.o objcpm86/b2aconf.o: b2aconf.h
+objcpm86/bin2asm.o: filecmp.h
+objcpm86/hex2bin.o objcpm86/h862bin.o objcpm86/hexbin.o: hexbin.h
+objcpm86/bin2cmd.o objcpm86/exe2cmd.o objcpm86/cmdmod.o objcpm86/h862cmd.o: filecmp.h
 
-bin2asm$(BINEXT): bin2asm.o b2aconf.o b2aconf.h
-	$(LD) -o $@ bin2asm.o b2aconf.o $(LDFLAGS)
+bin2asm$(BINEXT): objcpm86/bin2asm.o objcpm86/b2aconf.o b2aconf.h
+	$(LD) -o $@ objcpm86/bin2asm.o objcpm86/b2aconf.o $(LDFLAGS)
 
-hex2bin$(BINEXT): hex2bin.o hexbin.o filerepl.o
-	$(LD) -o $@ hex2bin.o hexbin.o filerepl.o $(LDFLAGS)
+hex2bin$(BINEXT): objcpm86/hex2bin.o objcpm86/hexbin.o objcpm86/filerepl.o
+	$(LD) -o $@ objcpm86/hex2bin.o objcpm86/hexbin.o objcpm86/filerepl.o $(LDFLAGS)
 
-h862cmd$(BINEXT): h862cmd.o filerepl.o
-	$(LD) -o $@ h862cmd.o filerepl.o $(LDFLAGS)
+h862cmd$(BINEXT): objcpm86/h862cmd.o objcpm86/filerepl.o
+	$(LD) -o $@ objcpm86/h862cmd.o objcpm86/filerepl.o $(LDFLAGS)
 
-h862bin$(BINEXT): h862bin.o hexbin.o filerepl.o
-	$(LD) -o $@ h862bin.o hexbin.o filerepl.o $(LDFLAGS)
+h862bin$(BINEXT): objcpm86/h862bin.o objcpm86/hexbin.o objcpm86/filerepl.o
+	$(LD) -o $@ objcpm86/h862bin.o objcpm86/hexbin.o objcpm86/filerepl.o $(LDFLAGS)
 
-bin2cmd$(BINEXT): bin2cmd.o
+bin2cmd$(BINEXT): objcpm86/bin2cmd.o
 	$(LD) -o $@ $< $(LDFLAGS)
 
-cmdinfo$(BINEXT): cmdinfo.o
+cmdinfo$(BINEXT): objcpm86/cmdinfo.o
 	$(LD) -o $@ $< -lm $(LDFLAGS)
 
-cmdmod$(BINEXT): cmdmod.o filerepl.o
-	$(LD) -o $@ cmdmod.o filerepl.o $(LDFLAGS)
+cmdmod$(BINEXT): objcpm86/cmdmod.o objcpm86/filerepl.o
+	$(LD) -o $@ objcpm86/cmdmod.o objcpm86/filerepl.o $(LDFLAGS)
 
-exe2cmd$(BINEXT): exe2cmd.o
+exe2cmd$(BINEXT): objcpm86/exe2cmd.o
 	$(LD) -o $@ $< $(LDFLAGS)
 
-.c.o:
+objcpm86/%.o: %.c | objcpm86
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-clean:
-	$(RM) *.cin *.o $(TOOLS) *.cmd *.com cpmtest.img cpm86-cmdtools.zip
-	$(RM) -r emu-test
+objcpm86:
+	mkdir -p $@
 
-cpmtest.img: $(TOOLS) Makefile.cpm86
-	cp base.img cpmtest.img
-	cpmcp -f ibmpc-514ss cpmtest.img $(TOOLS) 0:
-	cpmls -F -f ibmpc-514ss cpmtest.img 0:*.*
+clean:
+	$(RM) *.cin  $(TOOLS) *.cmd *.com cpmtest.img cpm86-cmdtools.zip
+	$(RM) -r emu-test objcpm86
+
+include Makefile.media
 
 # --------------------------------------------------------------------
 # Binary zip
@@ -61,14 +61,11 @@ cpm86-cmdtools.zip: $(TOOLS) Makefile.cpm86
 	rm -f cpm86-cmdtools.zip
 	zip -j cpm86-cmdtools.zip $(TOOLS)
 
-cpm86.img:
-	[ ! -f cpm86.img ] && wget https://github.com/tsupplis/cpm86-kernel/releases/download/v1.1-03-01/cpm86-1.img
-	[ ! -f cpm86.img ] && mv cpm86-1.img cpm86.img
-
-test: cpmtest.img cpm86.img
+.PHONY: pce
+pce: cpmtest.img ref/cpm86-1.1.img
 	./cpm86
 
 include Makefile.emutest
 
-cmdmod.o h862cmd.o hexbin.o filerepl.o: filerepl.h
-filerepl.o: filecmp.h
+objcpm86/cmdmod.o objcpm86/h862cmd.o objcpm86/hexbin.o objcpm86/filerepl.o: filerepl.h
+objcpm86/filerepl.o: filecmp.h

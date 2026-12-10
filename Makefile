@@ -218,9 +218,8 @@ test-bin2asm: bin2asm
 
 .PHONY: test-h862cmd
 test-h862cmd: h862cmd
-	./h862cmd sample.h86 /tmp/h862cmd-test.cmd -8080 2>/dev/null
-	cmp /tmp/h862cmd-test.cmd samplecmd.ref
-	$(RM) /tmp/h862cmd-test.cmd
+	@set -e; out=$$(mktemp ./sample.XXXXXXXX); trap 'rm -f "$$out"' EXIT; \
+	./h862cmd sample.h86 "$$out" -8080 2>/dev/null; cmp "$$out" samplecmd.ref
 	@echo "PASS: h862cmd sample.h86 -8080 matches samplecmd.ref"
 
 # Raw, version-agnostic CMD header-bit edits, including opaque trailing records.

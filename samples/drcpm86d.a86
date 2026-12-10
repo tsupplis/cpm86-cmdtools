@@ -1,0 +1,11 @@
+            title   'separate code and data'
+            cseg
+            lea     dx, message
+            mov     cl, 9
+            int     0e0h
+            mov     cl, 0
+            int     0e0h
+
+            dseg
+message     db      'Hello from the data group',13,10,'$'
+            end

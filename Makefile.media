@@ -1,0 +1,8 @@
+# CP/M filesystem in logical track order during installation, CHS order on disk.
+.PHONY: cpmtest.img
+cpmtest.img: $(TOOLS) ref/bootsect.bin ref/loader.bin diskdefs tools/pack_floppy_320.py tools/pack_floppy_order.py
+	@set -e; work=$$(mktemp -d ./.media.XXXXXXXX); trap 'rm -rf "$$work"' EXIT; \
+	python3 tools/pack_floppy_320.py "$$work/logical.img" --format cpm86-320 --boot ref/bootsect.bin --loader ref/loader.bin; \
+	cpmcp -f cpm86-320 "$$work/logical.img" $(TOOLS) 0:; \
+	python3 tools/pack_floppy_order.py twist "$$work/logical.img" "$$work/physical.img"; \
+	mv "$$work/physical.img" $@

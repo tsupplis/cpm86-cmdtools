@@ -62,3 +62,6 @@ test-bin2asm-emu2: bin2asm$(BINEXT)
 .PHONY: test-review-emu2
 test-review-emu2: $(TOOLS)
 	python3 tools/review_test.py . --suffix=$(BINEXT)
+
+.PHONY: test test-emu2
+test: test-emu2 test-h862bin-emu2 test-bin2asm-emu2 test-review-emu2

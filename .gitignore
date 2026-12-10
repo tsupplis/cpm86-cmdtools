@@ -39,3 +39,12 @@ h862bin-test
 bin2asm
 sample.cmd
 
+
+/objcpm86/
+/objdos/
+!/cpm86
+!/cpm86.cfg
+!/rom/
+/rom/*
+!/rom/*.rom
+!/tocpm86

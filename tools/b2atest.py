@@ -23,8 +23,10 @@ with tempfile.TemporaryDirectory(prefix='bin2asm-') as directory:
         global count
         result = subprocess.run(command + options, cwd=root, input=stdin,
                                 capture_output=True, timeout=15)
-        # CP/M function 0 has no DOS-style exit status; emu2 returns zero.
-        if not (args.emu and program.suffix.lower() == ".cmd" and not ok):
+        # DOS 1 and CP/M terminate without an exit status.
+        if args.emu and not ok:
+            assert b'ERR:' in result.stderr + result.stdout, (options, result)
+        else:
             assert (result.returncode == 0) == ok, (options, result)
         count += 1
         return result
@@ -69,8 +71,8 @@ with tempfile.TemporaryDirectory(prefix='bin2asm-') as directory:
                     ['-s', '100000000'], ['-l', '12junk'],
                     ['-f', 'out.asm', 'input.bin', 'extra.asm'],
                     ['missing.bin', 'out.asm'], ['input.bin', 'none/out.asm']]:
-        if (args.emu and program.suffix.lower() == '.cmd'
-                and options and options[-1] == 'none/out.asm'):
+        # Both guest builds use flat FCB filenames.
+        if args.emu and options and options[-1] == 'none/out.asm':
             continue
         result = run(options, ok=False)
         assert b'ERR:' in result.stderr + result.stdout, (options, result)
